@@ -5,14 +5,14 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import net.minecraft.block.state.BlockStateBase;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.EnumBlockRenderType;
 
 import tweakeroo.config.FeatureToggle;
 import tweakeroo.util.data.BlockRenderOverrides;
 
 @Mixin(targets = "net/minecraft/block/state/BlockStateContainer$StateImplementation")
-public abstract class StateImplementationMixin extends BlockStateBase
+public abstract class StateImplementationMixin
 {
     @Inject(method = "getRenderType()Lnet/minecraft/util/EnumBlockRenderType;",
             at = @At("HEAD"), cancellable = true)
@@ -20,7 +20,7 @@ public abstract class StateImplementationMixin extends BlockStateBase
     {
         if (FeatureToggle.TWEAK_BLOCK_RENDER_TYPE_OVERRIDE.getBooleanValue())
         {
-            EnumBlockRenderType type = BlockRenderOverrides.getRenderType(this);
+            EnumBlockRenderType type = BlockRenderOverrides.getRenderType((IBlockState) this);
 
             if (type != null)
             {
