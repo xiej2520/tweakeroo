@@ -449,7 +449,7 @@ public class InventoryUtils
     {
         if (previousWeapon.isEmpty())
         {
-            return true;
+            return matchesWeaponMapping(testedStack, entity);
         }
 
         if (testedStack.isEmpty() == false)
@@ -1077,7 +1077,9 @@ public class InventoryUtils
             }
             else if (hand == Hand.OFF_HAND)
             {
-                mc.interactionManager.clickSlot(container.syncId, slotNumber, 40, SlotActionType.SWAP, mc.player);
+                // 1.15.2 only accepts hotbar slots 0-8 as the slot button, offhand (40) is 1.16+
+                swapItemToEquipmentSlot(player, EquipmentSlot.OFFHAND, slotNumber);
+                //mc.interactionManager.clickSlot(container.syncId, slotNumber, 40, SlotActionType.SWAP, mc.player);
             }
         }
     }
