@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
+import net.minecraft.init.Blocks;
 import net.minecraft.init.Enchantments;
 import net.minecraft.inventory.ClickType;
 import net.minecraft.inventory.Container;
@@ -19,6 +20,7 @@ import net.minecraft.inventory.Slot;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.network.play.client.CPacketClickWindow;
 import net.minecraft.network.play.client.CPacketHeldItemChange;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
@@ -162,6 +164,15 @@ public class InventoryUtils
             malilib.util.inventory.InventoryUtils.swapSlots(container, slot, hotbarSlot);
             slot++;
         }
+    }
+
+    public static void refreshInventory(EntityPlayer player)
+    {
+        Container container = player.openContainer;
+        short actionId = container.getNextTransactionID(player.inventory);
+        GameWrap.getClient().getConnection().sendPacket(new CPacketClickWindow(
+            container.windowId, -999, 2, ClickType.CLONE, new ItemStack(Blocks.STONE), actionId
+        ));
     }
 
     public static void restockNewStackToHand(EntityPlayer player, EnumHand hand, ItemStack stackReference, boolean allowHotbar)

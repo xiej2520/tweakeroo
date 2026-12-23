@@ -149,7 +149,14 @@ public class PlacementTweaks
     public static void onProcessRightClickPost(EntityPlayer player, EnumHand hand)
     {
         //System.out.printf("onProcessRightClickPost -> tryRestockHand with: %s, current: %s\n", stackBeforeUse[hand.ordinal()], player.getHeldItem(hand));
+        ItemStack stackAfterUse = player.getHeldItem(hand);
         tryRestockHand(player, hand, stackBeforeUse[hand.ordinal()]);
+        if (player.getHeldItem(hand) != stackAfterUse)
+        {
+            // server sends the pre-restock inventory, request the current inventory (fixed in 1.17)
+            // fix for water bucket, potion, etc desync
+            InventoryUtils.refreshInventory(player);
+        }
     }
 
     public static void onLeftClickMousePre()
