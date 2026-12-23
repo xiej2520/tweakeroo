@@ -40,6 +40,7 @@ import net.minecraft.item.MiningToolItem;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolItem;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.packet.c2s.play.ClickWindowC2SPacket;
 import net.minecraft.network.packet.c2s.play.UpdateSelectedSlotC2SPacket;
 import net.minecraft.predicate.NumberRange.IntRange;
 import net.minecraft.util.Hand;
@@ -323,6 +324,15 @@ public class InventoryUtils
             fi.dy.masa.malilib.util.InventoryUtils.swapSlots(container, slot, hotbarSlot);
             slot++;
         }
+    }
+
+    public static void refreshInventory(PlayerEntity player)
+    {
+        Container container = player.container;
+        short actionId = container.getNextActionId(player.inventory);
+        MinecraftClient.getInstance().getNetworkHandler().sendPacket(new ClickWindowC2SPacket(
+          container.syncId, -999, 2, SlotActionType.CLONE, new ItemStack(Items.STONE), actionId
+        ));
     }
 
     public static void restockNewStackToHand(PlayerEntity player, Hand hand, ItemStack stackReference, boolean allowHotbar)
